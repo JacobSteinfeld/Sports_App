@@ -1,0 +1,86 @@
+
+import streamlit as st
+from database import execute_query
+
+# Streamlit UI
+st.title("Sports League Management")
+
+# Choose between Login and Signup
+auth_action = st.radio("Select an option:", ["Login", "Sign Up"])
+
+if auth_action == "Sign Up":
+    st.subheader("Create an Account")
+    
+    # Choose account type
+    account_type = st.selectbox("Select Account Type", ["Player", "League Owner", "Scorekeeper"])
+    
+    first_name = st.text_input("First Name")
+    last_name = st.text_input("Last Name")
+    email = st.text_input("Email")
+    password = st.text_input("Password", type="password")
+
+    if st.button("Create Account"):
+        if account_type == "Player":
+            query = "INSERT INTO players (first_name, last_name, email, password_hash) VALUES (:first, :last, :email, :password)"
+        elif account_type == "League Owner":
+            query = "INSERT INTO league_managers (first_name, last_name, email, password_hash) VALUES (:first, :last, :email, :password)"
+        else:  # Scorekeeper
+            query = "INSERT INTO scorekeepers (first_name, last_name, email, password_hash) VALUES (:first, :last, :email, :password)"
+        
+        execute_query(query, {"first": first_name, "last": last_name, "email": email, "password": password})
+        st.success(f"{account_type} Account Created Successfully!")
+        
+        
+        
+        
+        
+        
+        
+import streamlit as st
+from database import execute_query
+
+# Streamlit UI
+st.title("Sports League Management")
+
+# Sidebar Navigation
+menu = st.sidebar.radio("Navigation", ["Add League", "View Leagues"])
+
+# Add League
+if menu == "Add League":
+    st.header("Create a New League")
+    league_name = st.text_input("League Name")
+    rink_name = st.text_input("Rink Name")
+
+    if st.button("Add League"):
+        # Check if rink already exists
+        query_get_rink = "SELECT rink_id FROM rinks WHERE rink_name = :rink_name"
+        existing_rink = execute_query(query_get_rink, {"rink_name": rink_name}, fetch=True)
+
+        if existing_rink:
+            rink_id = existing_rink[0][0]  # Extract existing rink_id
+        else:
+            # Insert new rink
+            query_insert_rink = "INSERT INTO rinks (rink_name) VALUES (:rink_name) RETURNING rink_id"
+            new_rink = execute_query(query_insert_rink, {"rink_name": rink_name}, fetch=True)
+            rink_id = new_rink[0][0]  # Extract new rink_id
+
+        # Insert League
+        query_insert_league = "INSERT INTO leagues (league_name, rink_id, rink_name) VALUES (:league_name, :rink_id, :rink_name)"
+        execute_query(query_insert_league, {"league_name": league_name, "rink_id": rink_id, "rink_name": rink_name})
+
+        st.success("League Added Successfully!")
+
+# View Leagues
+elif menu == "View Leagues":
+    st.header("Existing Leagues")
+    query_get_leagues = "SELECT league_id, league_name, rink_name FROM leagues"
+    leagues = execute_query(query_get_leagues, fetch=True)
+
+    for league in leagues:
+        st.write(f"**{league[1]}** - Rink: {league[2]}")
+        
+        
+        
+        
+        
+     
