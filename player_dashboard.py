@@ -465,9 +465,10 @@ def main():
 
     # Roster review alerts for team managers (new season)
     pending_reviews = execute_query("""
-        SELECT t.team_id, t.team_name, l.league_name, l.season_number
+        SELECT DISTINCT t.team_id, t.team_name, l.league_name, l.season_number
         FROM teams t JOIN leagues l ON t.league_id = l.league_id
         WHERE t.manager_id = :pid AND t.roster_review_pending = TRUE
+        ORDER BY l.season_number DESC, t.team_name
     """, {"pid": player_id}, fetch=True)
 
     for rev_team_id, rev_team_name, rev_league_name, rev_season in (pending_reviews or []):
@@ -478,12 +479,13 @@ def main():
 
     st.subheader("📋 Your Teams")
     team_query = """
-    SELECT t.team_id, t.team_name, l.league_name, r.rink_name, r.rink_id
+    SELECT DISTINCT t.team_id, t.team_name, l.league_name, r.rink_name, r.rink_id
     FROM teams t
     JOIN leagues l ON t.league_id = l.league_id
     JOIN rinks r ON l.rink_id = r.rink_id
     JOIN player_teams pt ON pt.team_id = t.team_id
     WHERE pt.player_id = :player_id
+    ORDER BY l.season_number DESC, t.team_name
     """
     teams = execute_query(team_query, {"player_id": player_id}, fetch=True)
 

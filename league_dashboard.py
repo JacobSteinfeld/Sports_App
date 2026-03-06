@@ -293,6 +293,15 @@ def create_new_season(old_league_id, proposed_start_date):
         league_name, rink_id, old_season = old[0]
         new_season = old_season + 1
 
+        # Guard: don't create if this season number already exists for this league name
+        already_exists = execute_query("""
+            SELECT league_id FROM leagues
+            WHERE league_name = :name AND season_number = :sn
+        """, {"name": league_name, "sn": new_season}, fetch=True)
+        if already_exists:
+            st.warning(f"Season {new_season} for {league_name} already exists.")
+            return
+
         new_league_id = execute_query("""
             INSERT INTO leagues (league_name, rink_id, season_number)
             VALUES (:name, :rid, :sn)
